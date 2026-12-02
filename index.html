@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>evando.drinks — Bebidas selecionadas</title>
+<meta name="description" content="Vinhos, cervejas e destilados selecionados. Escolhe as tuas garrafas, paga pelo Multicaixa Express e fala connosco no WhatsApp.">
+<meta name="theme-color" content="#14080f">
+<meta property="og:title" content="evando.drinks — Bebidas selecionadas">
+<meta property="og:description" content="Escolhe as tuas garrafas e encomenda em poucos toques.">
+<style>
+:root{color-scheme:dark;--bg:#14080f;--ink:#f7ece0;--red:#9b2248;--accent:#d6a65a;--chip:#22111a;--dock:#1c0e16;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% 0%,#4a1128 0%,#2a0a18 38%,#14080f 75%) fixed,var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;overflow:hidden}
+.logo{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top,0px));text-align:center;color:var(--red);font:700 24px/1 Georgia,serif;letter-spacing:.04em;z-index:5}
+.logo span{color:var(--accent)}
+.tag{position:absolute;left:0;right:0;top:calc(14vh + env(safe-area-inset-top,0px));text-align:center;padding:0 24px;z-index:2}
+.tag h1{font:400 clamp(32px,7vw,68px)/1.05 Georgia,serif}
+.tag h1 em{color:var(--red)}
+.tag p{margin-top:12px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+.disc{position:absolute;left:50%;bottom:-52vmin;width:min(135vmin,1150px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:var(--red)}
+.disc svg{width:100%;height:100%;animation:spin 70s linear infinite;fill:#e9a3bb;opacity:.9}
+.disc text{font:700 36px Georgia,serif;letter-spacing:.3em}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero{position:absolute;z-index:3;width:clamp(70px,15vmin,150px);transition:transform .25s ease-out;pointer-events:none}
+.hero div{animation:bob var(--d) ease-in-out infinite alternate;transform:rotate(var(--r))}
+.hero svg{width:100%;display:block;filter:drop-shadow(0 18px 16px rgba(40,5,20,.4))}
+@keyframes bob{from{translate:0 -10px}to{translate:0 12px}}
+/* dock / rodapé */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--dock);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(40,5,20,.18);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.dock.drag{cursor:grabbing}
+.dock small{display:block;text-align:center;font:600 10px/1 inherit;font-family:inherit;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:6px}
+.track{display:flex;gap:6px;width:max-content;will-change:transform}
+.item{flex:none;width:92px;text-align:center;background:none;border:0;color:inherit;font:inherit;padding:4px 4px 2px;cursor:pointer;border-radius:14px}
+.item svg{height:104px;width:auto;display:block;margin:0 auto;transition:transform .2s}
+.item:hover svg,.item:focus-visible svg{transform:translateY(-6px) rotate(-4deg)}
+.item b{display:block;margin-top:4px;font:600 11px/1.2 inherit;font-family:inherit}
+.item span{font-size:11px;opacity:.6}
+/* painel de compra */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--chip);border-radius:26px 26px 0 0;padding:20px 22px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 40px rgba(0,0,0,.3);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+.sheet.open{transform:none}
+.sheet .row{display:flex;gap:18px;align-items:center}
+.sheet svg{height:150px;flex:none}
+.sheet h2{font:400 26px/1.1 Georgia,serif}
+.sheet .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-top:4px}
+.sheet .pr{font:700 22px Georgia,serif;color:var(--red);margin:10px 0}
+.qty{display:inline-flex;align-items:center;gap:14px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:99px;padding:4px}
+.qty button{width:32px;height:32px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px;cursor:pointer}
+.buy{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:99px;background:var(--red);color:#fff;font:700 15px inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.x{position:absolute;right:14px;top:12px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer;opacity:.6}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15;opacity:0;pointer-events:none;transition:opacity .3s}
+.shade.on{opacity:1;pointer-events:auto}
+.cartbtn{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));z-index:6;display:flex;gap:8px;align-items:center;background:var(--chip);color:var(--ink);border:0;border-radius:99px;padding:9px 12px;font:700 14px inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(40,5,20,.18)}
+.cartbtn b{background:var(--red);color:#fff;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.cartbtn.bump{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.2)}}
+.sheet .ci{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.sheet .ci svg{height:64px}
+.ci .nm{flex:1}.ci .nm b,.ci .nm span{display:block}.ci .nm span{font-size:12px;opacity:.6}
+#cl{max-height:42vh;overflow:auto;margin-top:10px}
+.em{padding:24px 0;opacity:.6;text-align:center}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:700 20px Georgia,serif}
+.tot b{color:var(--red)}
+.pay{margin-top:14px;font-size:13px;line-height:1.5}
+.pay p{margin:6px 0}
+.ref{display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--red) 10%,var(--chip));border-radius:14px;padding:10px 12px;font:700 20px Georgia,serif;letter-spacing:.04em}
+.ref button{border:0;border-radius:99px;background:var(--red);color:#fff;font:600 12px inherit;font-family:inherit;padding:8px 12px;cursor:pointer}
+.sup{display:block;text-align:center;margin-top:12px;font-size:13px;color:inherit;opacity:.7}
+.help{right:auto;left:16px;text-decoration:none}
+.logo{color:var(--accent);letter-spacing:.14em;font-weight:400}
+.logo i{display:block;margin-top:7px;font:italic 12px Georgia,serif;letter-spacing:.08em;color:var(--ink);opacity:.75}
+.tag h1 em{color:var(--accent);font-style:italic}
+.tag p{opacity:.7}
+.trust{list-style:none;padding:0;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:540px}
+.trust li{font-size:11px;padding:7px 11px;border-radius:99px;border:1px solid rgba(214,166,90,.35);color:var(--accent);letter-spacing:.04em}
+.disc{background:radial-gradient(circle at 50% 30%,#b02a55,#6a1634 55%,#2a0a18);box-shadow:0 0 0 1px rgba(214,166,90,.4),0 0 140px rgba(155,34,72,.5)}
+.disc svg{fill:var(--accent);opacity:.8}
+.dock{background:linear-gradient(180deg,#26121c,#170a12);border-top:1px solid rgba(214,166,90,.3)}
+.legal{text-align:center;font-size:10px;opacity:.5;margin-top:6px;letter-spacing:.04em;padding:0 16px}
+.buy{background:linear-gradient(135deg,#e6bd72,#b9842f);color:#2a0f1c}
+.sheet .pr,.tot b{color:var(--accent)}
+.cartbtn b{background:var(--accent);color:#2a0f1c}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 20%,#4a1128,#12060c 70%)}
+.gate>div{max-width:380px}
+.gl{display:block;font:400 22px Georgia,serif;color:var(--accent);letter-spacing:.14em;margin-bottom:28px}
+.gate h2{font:400 30px/1.1 Georgia,serif}
+.gate p{margin:12px 0 22px;opacity:.7;line-height:1.5;font-size:14px}
+.gb{display:flex;gap:10px;justify-content:center}
+.gb button{border:0;border-radius:99px;padding:14px 22px;font:700 14px inherit;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#e6bd72,#b9842f);color:#2a0f1c}
+.gb .ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3)}
+.gate .gm{min-height:20px;margin:16px 0 0;color:var(--accent);opacity:1}
+@media (max-width:600px){.h2,.h3{display:none}}
+@media (prefers-reduced-motion:reduce){.disc svg,.hero div{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="logo">evando<span>.</span>drinks<i>Bebe bem. Bebe com estilo.</i></div>
+  <a class="cartbtn help" href="https://wa.me/244931325594?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20evando.drinks" target="_blank" rel="noopener" aria-label="Ajuda no WhatsApp">💬 Ajuda</a>
+  <button class="cartbtn" id="cb" aria-label="Abrir carrinho">🛒 <b id="cn">0</b></button>
+  <div class="tag"><h1>Escolhe a tua<br><em>garrafa</em></h1><p>Seleção premium · Arrasta lá em baixo</p>
+  <ul class="trust"><li>Pagamento Multicaixa Express</li><li>Apoio no WhatsApp</li><li>Garrafas selecionadas</li></ul></div>
+  <div class="disc">
+    <svg viewBox="0 0 1000 1000" aria-hidden="true"><defs><path id="c" d="M500 500 m-410 0 a410 410 0 1 1 820 0 a410 410 0 1 1 -820 0"/></defs>
+    <text><textPath href="#c">EVANDO.DRINKS · BEBIDAS GELADAS · ENTREGA RÁPIDA · EVANDO.DRINKS · BEBIDAS GELADAS · ENTREGA RÁPIDA · </textPath></text></svg>
+  </div>
+  <div id="heroes"></div>
+</div>
+
+<div class="dock" id="dock">
+  <small>Arrasta e escolhe uma garrafa</small>
+  <div class="track" id="track"></div>
+  <div class="legal">Venda proibida a menores de 18 anos · Bebe com moderação · © 2026 evando.drinks</div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Confirmação de idade"><div><b class="gl">evando<span>.</span>drinks</b><h2>Tens 18 anos ou mais?</h2><p>A venda de bebidas alcoólicas é proibida a menores de 18 anos.</p><div class="gb"><button id="gy">Sim, entrar</button><button id="gn" class="ghost">Não</button></div><p class="gm" id="gm"></p></div></div>
+<aside class="sheet" id="cart" aria-live="polite">
+  <button class="x" id="cclose" aria-label="Fechar">×</button>
+  <h2>O teu carrinho</h2>
+  <div id="cl"></div>
+  <div class="tot"><span>Total</span><b id="ct">0 Kz</b></div>
+  <div class="pay">
+    <p><b>1.</b> Paga no <b>Multicaixa Express</b> para a referência:</p>
+    <div class="ref"><span>931 32 55 94</span><button id="cp" type="button">Copiar</button></div>
+    <p>Valor a pagar: <b id="pv">0 Kz</b></p>
+    <p><b>2.</b> Envia o pedido e o comprovativo no WhatsApp:</p>
+  </div>
+  <a class="buy" id="cbuy" target="_blank" rel="noopener">Enviar pedido no WhatsApp</a>
+  <a class="sup" href="https://wa.me/244931325594?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20evando.drinks" target="_blank" rel="noopener">Dúvidas? Fala com o apoio no WhatsApp</a>
+</aside>
+<aside class="sheet" id="sheet" aria-live="polite">
+  <button class="x" id="close" aria-label="Fechar">×</button>
+  <div class="row"><div id="sv"></div><div>
+    <h2 id="sn"></h2><div class="k" id="sk"></div><div class="pr" id="sp"></div>
+    <div class="qty"><button id="m" aria-label="Menos">−</button><b id="q">1</b><button id="p" aria-label="Mais">+</button></div>
+  </div></div>
+  <button class="buy" id="buy">Adicionar ao carrinho</button>
+</aside>
+
+<script>
+const D=[
+ {n:"Tinto Reserva",k:"Vinho",t:"wine",c:"#5b0f2b",l:"#f3e3c8",p:18000},
+ {n:"Rosé Seco",k:"Vinho",t:"wine",c:"#e48aa0",l:"#fff",p:12000},
+ {n:"Branco Verde",k:"Vinho",t:"wine",c:"#b9c96a",l:"#fff",p:11000},
+ {n:"Espumante Brut",k:"Espumante",t:"wine",c:"#2f4a3a",l:"#f3e3c8",p:15000},
+ {n:"IPA Artesanal",k:"Cerveja",t:"beer",c:"#c9741a",l:"#fff4dc",p:3500},
+ {n:"Lager Gelada",k:"Cerveja",t:"beer",c:"#d9a520",l:"#fff",p:1500},
+ {n:"Stout Preta",k:"Cerveja",t:"beer",c:"#2b1a14",l:"#e9c88f",p:4000},
+ {n:"Gin London",k:"Destilado",t:"spirit",c:"#8fc7d8",l:"#fff",p:25000},
+ {n:"Vodka Premium",k:"Destilado",t:"spirit",c:"#cfd8de",l:"#2a0f1c",p:20000},
+ {n:"Whisky 12 anos",k:"Destilado",t:"spirit",c:"#a35a14",l:"#f3e3c8",p:38000},
+ {n:"Rum Dourado",k:"Destilado",t:"spirit",c:"#7a3b10",l:"#f0a93a",p:22000},
+ {n:"Tequila Reposado",k:"Destilado",t:"spirit",c:"#e8c25a",l:"#2a0f1c",p:28000},
+ {n:"Licor de Amêndoa",k:"Licor",t:"spirit",c:"#c9885a",l:"#fff",p:14000},
+ {n:"Vinho do Porto",k:"Vinho",t:"wine",c:"#3d0a1a",l:"#e9c88f",p:30000}
+];
+let u=0;
+function bottle(d){
+  const id="g"+(u++);
+  const body={
+    wine:'<rect x="24" y="6" width="12" height="14" rx="2" fill="#222"/><path d="M26 18h8v34c0 8 12 14 12 28v66a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V80c0-14 12-20 12-28z" fill="CC"/><rect x="14" y="92" width="32" height="38" rx="3" fill="LL"/>',
+    beer:'<rect x="24" y="14" width="12" height="7" rx="2" fill="#b9bfc4"/><path d="M26 20h8v26c0 10 11 14 11 28v70a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V74c0-14 11-18 11-28z" fill="CC"/><rect x="15" y="86" width="30" height="40" rx="3" fill="LL"/>',
+    spirit:'<rect x="23" y="6" width="14" height="14" rx="3" fill="#2a0f1c"/><path d="M26 20h8v22c0 6 14 10 14 24v80a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V66c0-14 14-18 14-24z" fill="CC"/><rect x="14" y="84" width="32" height="46" rx="3" fill="LL"/>'
+  }[d.t].replace("CC",d.c).replace("LL",d.l);
+  const tc=(d.l==="#fff"||d.l==="#fff4dc"||d.l==="#f3e3c8"||d.l==="#e9c88f")&&d.c!=="#cfd8de"?d.c:"#2a0f1c";
+  const w=d.n.split(" ")[0];
+  return `<svg viewBox="0 0 60 140" aria-hidden="true">${body}<path d="M20 70v60" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/><text x="30" y="${d.t==="wine"?108:d.t==="beer"?104:104}" text-anchor="middle" font-family="Georgia,serif" font-size="6.5" font-weight="700" fill="${tc}">${w.toUpperCase()}</text><text x="30" y="${d.t==="wine"?117:d.t==="beer"?113:113}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="4.5" fill="${tc}">evando.drinks</text></svg>`;
+}
+const fmt=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" Kz";
+/* garrafas grandes no palco */
+const H=[[12,44,-16,.6,6,2],[36,37,-5,1.3,7,9],[58,35,6,1.6,6.5,7],[80,43,15,.9,5.8,12]];
+const hs=document.getElementById("heroes"),hel=H.map(([x,y,r,dep,t,i])=>{
+  const e=document.createElement("div");e.className="hero"+(x<20?" h2":x>75?" h3":"");
+  e.style.left=x+"%";e.style.top=y+"%";e.dataset.dep=dep;
+  e.innerHTML=`<div style="--r:${r}deg;--d:${t}s">${bottle(D[i])}</div>`;hs.appendChild(e);return e});
+addEventListener("pointermove",e=>{
+  if(drag)return;const a=e.clientX/innerWidth-.5,b=e.clientY/innerHeight-.5,s=Math.min(innerWidth,700)/10;
+  hel.forEach(h=>{const d=+h.dataset.dep;h.style.transform=`translate(${-a*s*d*3}px,${-b*s*d*2}px)`})},{passive:true});
+/* carrossel */
+const track=document.getElementById("track"),dock=document.getElementById("dock");
+const html=D.map((d,i)=>`<button class="item" data-i="${i}">${bottle(d)}<b>${d.n}</b><span>${fmt(d.p)}</span></button>`).join("");
+track.innerHTML=html+html;
+let x=0,v=-0.5,drag=false,moved=0,lx=0,half=0,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function measure(){half=track.scrollWidth/2+3}
+measure();addEventListener("resize",measure);
+function loop(){
+  if(!drag){x+=v;if(Math.abs(v)>.5)v*=.95;if(Math.abs(v)<.55)v=reduce?0:-.5}
+  if(x<=-half)x+=half;if(x>0)x-=half;
+  track.style.transform=`translateX(${x}px)`;requestAnimationFrame(loop)}
+loop();
+dock.addEventListener("pointerdown",e=>{drag=true;moved=0;lx=e.clientX;v=0;dock.classList.add("drag")});
+addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-lx;lx=e.clientX;x+=dx;v=dx;moved+=Math.abs(dx)});
+addEventListener("pointerup",()=>{if(!drag)return;drag=false;dock.classList.remove("drag")});
+addEventListener("pointercancel",()=>{drag=false;dock.classList.remove("drag")});
+track.addEventListener("click",e=>{const b=e.target.closest(".item");if(b&&moved<8)open(+b.dataset.i)});
+/* painel de compra */
+const $=id=>document.getElementById(id);let cur=0,qty=1;
+function upd(){const d=D[cur];$("q").textContent=qty;$("sp").textContent=fmt(d.p*qty);
+  const msg=`Olá! Quero comprar ${qty}x ${d.n} (${fmt(d.p*qty)}) no evando.drinks`;
+  $("buy").href="https://wa.me/?text="+encodeURIComponent(msg)}
+function open(i){cur=i;qty=1;const d=D[i];$("sv").innerHTML=bottle(d);$("sn").textContent=d.n;$("sk").textContent=d.k;upd();
+  $("sheet").classList.add("open");$("shade").classList.add("on")}
+function shut(){$("sheet").classList.remove("open");$("shade").classList.remove("on")}
+$("m").onclick=()=>{qty=Math.max(1,qty-1);upd()};$("p").onclick=()=>{qty=Math.min(24,qty+1);upd()};
+$("close").onclick=shut;$("shade").onclick=shut;
+addEventListener("keydown",e=>{if(e.key==="Escape"){shut();closeCart()}});
+/* carrinho */
+const cart={};
+const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const tot=()=>Object.entries(cart).reduce((s,[i,q])=>s+D[i].p*q,0);
+function drawCart(){
+  const ks=Object.keys(cart);
+  $("cn").textContent=cnt();$("ct").textContent=fmt(tot());$("pv").textContent=fmt(tot());
+  $("cl").innerHTML=ks.length?ks.map(i=>`<div class="ci">${bottle(D[i])}<div class="nm"><b>${D[i].n}</b><span>${fmt(D[i].p)}</span></div><div class="qty"><button data-a="-" data-i="${i}" aria-label="Menos">−</button><b>${cart[i]}</b><button data-a="+" data-i="${i}" aria-label="Mais">+</button></div></div>`).join(""):'<p class="em">O carrinho está vazio. Arrasta o rodapé e escolhe as garrafas.</p>';
+  const msg="Olá! Quero encomendar no evando.drinks:\n"+ks.map(i=>`• ${cart[i]}x ${D[i].n} — ${fmt(D[i].p*cart[i])}`).join("\n")+"\nTotal: "+fmt(tot())+"\nPagamento: Multicaixa Express para 931 32 55 94 (envio o comprovativo a seguir).";
+  $("cbuy").href=ks.length?"https://wa.me/244931325594?text="+encodeURIComponent(msg):"#";
+  $("cbuy").style.opacity=ks.length?1:.4;
+}
+$("cp").onclick=async()=>{const b=$("cp");try{await navigator.clipboard.writeText("931325594");b.textContent="Copiado ✓"}catch(e){b.textContent="931 32 55 94"}setTimeout(()=>b.textContent="Copiar",1800)};
+function closeCart(){$("cart").classList.remove("open");$("shade").classList.remove("on")}
+$("buy").onclick=()=>{cart[cur]=(cart[cur]||0)+qty;drawCart();shut();const b=$("cb");b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")};
+$("cb").onclick=()=>{drawCart();shut();$("cart").classList.add("open");$("shade").classList.add("on")};
+$("cclose").onclick=closeCart;
+try{if(sessionStorage.getItem("ok18"))$("gate").remove()}catch(e){}
+$("gy").onclick=()=>{try{sessionStorage.setItem("ok18","1")}catch(e){}$("gate").remove()};
+$("gn").onclick=()=>{$("gm").textContent="Volta quando tiveres 18 anos. Bebe com moderação."};
+$("shade").addEventListener("click",closeCart);
+$("cl").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=b.dataset.i;cart[i]+=b.dataset.a==="+"?1:-1;if(cart[i]<1)delete cart[i];drawCart()});
+drawCart();
+</script>
+</body>
+</html>
